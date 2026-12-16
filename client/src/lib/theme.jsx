@@ -15,6 +15,7 @@ export const Icons = {
   target: (p) => <Icon {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></Icon>,
   book: (p) => <Icon {...p}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M8 7h8M8 11h6" /></Icon>,
   grid: (p) => <Icon {...p}><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></Icon>,
+  checklist: (p) => <Icon {...p}><path d="M9 6h11M9 12h11M9 18h11" /><path d="m3.5 6 1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17" /></Icon>,
   // obory
   running: (p) => <Icon {...p}><circle cx="14" cy="4" r="2" /><path d="M10.5 20.5 13 15l-3-3 2.5-4.5L16 10l3 1" /><path d="M7 12.5 9.5 8h3" /><path d="m13 15 3 2 1 4" /></Icon>,
   trophy: (p) => <Icon {...p}><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" /><path d="M12 14v4M8 21h8M9.5 18h5" /></Icon>,
@@ -48,6 +49,10 @@ export const SECTIONS = [
   {
     to: '/ia', label: 'Internal Assessment', short: 'IA', icon: Icons.clipboard,
     text: 'text-fuchsia-700', bg: 'bg-fuchsia-50', solid: 'bg-fuchsia-600', border: 'border-fuchsia-600', ring: 'ring-fuchsia-200',
+  },
+  {
+    to: '/prihlasky', label: 'Přihlášky – longlist a shortlist', short: 'Přihlášky', icon: Icons.checklist,
+    text: 'text-cyan-700', bg: 'bg-cyan-50', solid: 'bg-cyan-600', border: 'border-cyan-600', ring: 'ring-cyan-200',
   },
 ];
 

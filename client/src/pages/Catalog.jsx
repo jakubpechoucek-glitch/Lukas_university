@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useData, useEvaluation } from '../context/DataContext';
 import StatusBadge from '../components/StatusBadge';
 import ProgramForm from '../components/ProgramForm';
 import UniversityForm from '../components/UniversityForm';
 import PageHeader from '../components/PageHeader';
-import { PROGRAM_STATUSES, STATUS_META, countryLabel, describeRequirements, money } from '../lib/format';
+import { LIST_STAGE_LABELS, PROGRAM_STATUSES, STATUS_META, countryLabel, describeRequirements, money } from '../lib/format';
+import { useLists } from '../lib/lists';
 import { ALL_FIELDS_META, FieldChip, fieldMeta } from '../lib/theme';
 
 const SORTS = {
@@ -14,6 +16,18 @@ const SORTS = {
   tuition: { label: 'Školné', key: (p) => p.tuitionFee ?? 1e9 },
   name: { label: 'Název univerzity', key: (p, u) => u?.name ?? '' },
   priority: { label: 'Moje priorita', key: (p) => p.priority ?? 9999 },
+};
+
+const LIST_FILTERS = {
+  any: 'Longlist i shortlist',
+  longlist: 'Jen longlist',
+  shortlist: 'Jen shortlist',
+  none: 'Mimo seznamy',
+};
+
+const STAGE_CLS = {
+  longlist: 'border-sky-300 bg-sky-50 text-sky-800',
+  shortlist: 'border-cyan-400 bg-cyan-50 font-semibold text-cyan-800',
 };
 
 const STATUS_ORDER = { meets: 0, borderline: 1, unknown: 2, fails: 3 };
@@ -37,6 +51,7 @@ export default function Catalog() {
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState(saved.country ?? '');
   const [statusFilter, setStatusFilter] = useState(saved.statusFilter ?? '');
+  const [listFilter, setListFilter] = useState(saved.listFilter ?? '');
   const [hideFails, setHideFails] = useState(saved.hideFails ?? false);
   const [sort, setSort] = useState(saved.sort ?? 'fieldRank');
   const [editing, setEditing] = useState(null); // null | 'new' | program
@@ -44,14 +59,15 @@ export default function Catalog() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fieldId, country, statusFilter, hideFails, sort }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fieldId, country, statusFilter, listFilter, hideFails, sort }));
     } catch {
       /* úložiště nemusí být dostupné */
     }
-  }, [fieldId, country, statusFilter, hideFails, sort]);
+  }, [fieldId, country, statusFilter, listFilter, hideFails, sort]);
 
   const scenario = student?.scenarios.find((s) => s.id === scenarioId) ?? activeScenario;
   const evaluation = useEvaluation(scenario);
+  const { usage, groups: limitGroups, setStage, shortlistBlocker } = useLists();
   const unis = useMemo(() => new Map(catalog?.universities.map((u) => [u.id, u])), [catalog]);
   const fieldsById = useMemo(() => new Map(catalog?.fields.map((f) => [f.id, f])), [catalog]);
 
@@ -72,6 +88,8 @@ export default function Catalog() {
       if (country && u?.country !== country) continue;
       if (statusFilter && r?.status !== statusFilter) continue;
       if (hideFails && r?.status === 'fails') continue;
+      if (listFilter === 'any' && !p.listStage) continue;
+      if (listFilter && listFilter !== 'any' && (p.listStage ?? 'none') !== listFilter) continue;
       if (!byUni.has(p.universityId)) byUni.set(p.universityId, { u, items: [] });
       byUni.get(p.universityId).items.push({ p, r, key: sorter.key(p, u, r) });
     }
@@ -82,7 +100,7 @@ export default function Catalog() {
       g.allFail = g.items.every((i) => i.r?.status === 'fails');
     }
     return list.sort((a, b) => compare(a.key, b.key));
-  }, [inField, unis, evaluation, search, country, statusFilter, hideFails, sort]);
+  }, [inField, unis, evaluation, search, country, statusFilter, listFilter, hideFails, sort]);
 
   const counts = useMemo(() => {
     const c = { meets: 0, borderline: 0, fails: 0, unknown: 0 };
@@ -152,12 +170,26 @@ export default function Catalog() {
         <select className="input w-auto" value={sort} onChange={(e) => setSort(e.target.value)}>
           {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>Řadit: {s.label}</option>)}
         </select>
+        <select className="input w-auto" value={listFilter} onChange={(e) => setListFilter(e.target.value)} aria-label="Filtr seznamu">
+          <option value="">Všechny programy</option>
+          {Object.entries(LIST_FILTERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
         <label className="flex items-center gap-1.5 text-slate-600">
           <input type="checkbox" checked={hideFails} onChange={(e) => setHideFails(e.target.checked)} />
           skrýt nedosažitelné
         </label>
         <span className="ml-auto text-xs text-slate-500">{groups.length} univerzit · {programCount} programů</span>
       </div>
+
+      <Link to="/prihlasky" className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-900 hover:bg-cyan-100">
+        <span className="font-semibold">Shortlist:</span>
+        {Object.entries(limitGroups).map(([g, def]) => (
+          <span key={g} className={usage[g].count >= def.limit ? 'font-semibold text-red-700' : ''}>
+            {def.label} <b className="tabular-nums">{usage[g].count}/{def.limit}</b>
+          </span>
+        ))}
+        <span className="ml-auto text-xs text-cyan-700">Přihlášky a zúžení firm / insurance →</span>
+      </Link>
 
       <div className="card overflow-x-auto p-0">
         <table className="w-full text-sm">
@@ -169,6 +201,7 @@ export default function Catalog() {
               <th className="px-3 py-2 text-right" title="Oborový žebříček UK">Žebř.</th>
               <th className="px-3 py-2 text-right">Školné</th>
               <th className="min-w-[14rem] px-3 py-2">Požadavky</th>
+              <th className="px-3 py-2">Seznam</th>
               <th className="px-3 py-2">Přihláška</th>
             </tr>
           </thead>
@@ -220,6 +253,19 @@ export default function Catalog() {
                     </td>
                     <td className="px-3 py-2">
                       <select
+                        aria-label="Seznam"
+                        className={`rounded border px-1 py-0.5 text-xs ${STAGE_CLS[p.listStage] ?? 'border-slate-200 bg-white text-slate-500'}`}
+                        value={p.listStage ?? ''}
+                        title={shortlistBlocker(p) ?? undefined}
+                        onChange={(e) => setStage(p, e.target.value)}
+                      >
+                        <option value="">–</option>
+                        {Object.entries(LIST_STAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      </select>
+                      {p.ucasChoice && <div className="mt-1 text-xs font-semibold uppercase text-cyan-700">{p.ucasChoice}</div>}
+                    </td>
+                    <td className="px-3 py-2">
+                      <select
                         aria-label="Stav přihlášky"
                         className="rounded border border-slate-200 bg-white px-1 py-0.5 text-xs text-slate-700"
                         value={p.status}
@@ -234,7 +280,7 @@ export default function Catalog() {
             </tbody>
           ))}
           {!groups.length && (
-            <tbody><tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">Žádný program neodpovídá filtru.</td></tr></tbody>
+            <tbody><tr><td colSpan={8} className="px-3 py-8 text-center text-slate-500">Žádný program neodpovídá filtru.</td></tr></tbody>
           )}
         </table>
       </div>

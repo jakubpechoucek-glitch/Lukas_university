@@ -2,6 +2,8 @@ const { getDb } = require('../../db/db');
 const repo = require('../repositories/catalog.repository');
 const v = require('../utils/validate');
 const { SUBJECT_CODES, SUBJECT_GROUPS } = require('../../shared/calc/subjects.mjs');
+const { DEFAULT_TASKS } = require('../../shared/calc/deadlines.mjs');
+const { APPLICATION_GROUPS, LIST_STAGES, UCAS_CHOICES, groupForCountry, limitMessage } = require('../../shared/calc/applications.mjs');
 
 const STATUSES = ['research', 'considering', 'applying', 'applied', 'offer_conditional',
   'offer_unconditional', 'rejected', 'accepted', 'dropped'];
@@ -56,6 +58,8 @@ const PROGRAM_FIELDS = {
   status: (x) => v.oneOf(x, 'Stav', STATUSES, 'research'),
   priority: (x) => v.optionalInt(x, 'Priorita', { min: 0 }),
   notes: v.optionalText,
+  listStage: (x) => v.oneOf(x, 'Seznam', LIST_STAGES),
+  ucasChoice: (x) => v.oneOf(x, 'Volba UCAS', UCAS_CHOICES),
 };
 
 function normalizeRequirementSets(sets) {
@@ -112,20 +116,122 @@ function deleteUniversity(id) {
   if (!repo.deleteUniversity(id)) throw { status: 404, message: 'Univerzita neexistuje' };
 }
 
+/**
+ * Pravidla seznamů: limit shortlistu (UK 5, Irsko 10) a firm/insurance jen u UCAS programů v shortlistu.
+ * Upravuje `data` (např. zruší volbu firm/insurance, když program z shortlistu odejde).
+ */
+function applyListRules(data, current) {
+  const has = (k) => Object.prototype.hasOwnProperty.call(data, k);
+  const universityId = has('universityId') ? data.universityId : current?.universityId;
+  const stage = has('listStage') ? data.listStage : current?.listStage ?? null;
+  const choice = has('ucasChoice') ? data.ucasChoice : current?.ucasChoice ?? null;
+  const group = groupForCountry(repo.findUniversity(universityId)?.country);
+
+  if (stage === 'shortlist' && group) {
+    const message = limitMessage(group, repo.countShortlist(APPLICATION_GROUPS[group].countries, current?.id ?? 0));
+    if (message) throw { status: 409, message };
+  }
+  if (choice && (stage !== 'shortlist' || group !== 'UCAS')) {
+    if (has('ucasChoice') && data.ucasChoice) v.fail('Firm/insurance lze zvolit jen u programu v shortlistu z UK (UCAS)');
+    data.ucasChoice = null; // program odešel ze shortlistu nebo z UK
+  }
+}
+
+function addDefaultTasks(programId) {
+  const program = repo.findProgram(programId);
+  if (!program) throw { status: 404, message: 'Program neexistuje' };
+  const group = groupForCountry(repo.findUniversity(program.universityId)?.country) ?? 'OTHER';
+  const have = new Set(repo.listTasks(programId).map((t) => t.label));
+  for (const label of DEFAULT_TASKS[group]) if (!have.has(label)) repo.addTask(programId, label);
+  return repo.findProgram(programId);
+}
+
+// --- checklist k přihlášce ---
+const TASK_FIELDS = {
+  label: (x) => v.requiredText(x, 'Úkol'),
+  done: (x) => (x ? 1 : 0),
+  dueDate: (x) => {
+    const d = v.optionalText(x);
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) v.fail('Termín: očekáváno datum RRRR-MM-DD');
+    return d;
+  },
+};
+
+function createTask(programId, body) {
+  if (!repo.findProgram(programId)) throw { status: 404, message: 'Program neexistuje' };
+  const label = v.requiredText(body.label, 'Úkol');
+  return repo.findTask(repo.addTask(programId, label, TASK_FIELDS.dueDate(body.dueDate)));
+}
+
+function updateTask(id, body) {
+  if (!repo.findTask(id)) throw { status: 404, message: 'Úkol neexistuje' };
+  repo.updateTask(id, pick(body, TASK_FIELDS));
+  return repo.findTask(id);
+}
+
+function deleteTask(id) {
+  if (!repo.deleteTask(id)) throw { status: 404, message: 'Úkol neexistuje' };
+}
+
+// --- návštěvy (jen UK a Irsko) ---
+const VISIT_KINDS = ['open_day', 'online', 'visit', 'other'];
+const VISIT_COUNTRIES = ['GB', 'IE'];
+const VISIT_FIELDS = {
+  universityId: (x) => v.optionalInt(x, 'Univerzita', { min: 1 }),
+  visitDate: (x) => {
+    const d = v.optionalText(x);
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) v.fail('Datum: očekáváno RRRR-MM-DD');
+    return d;
+  },
+  kind: (x) => v.oneOf(x, 'Druh návštěvy', VISIT_KINDS, 'open_day'),
+  rating: (x) => v.optionalInt(x, 'Hodnocení', { min: 1, max: 5 }),
+  pros: v.optionalText, cons: v.optionalText, notes: v.optionalText, followUp: v.optionalText,
+};
+
+function checkVisitUniversity(universityId) {
+  const uni = repo.findUniversity(universityId);
+  if (!uni) v.fail('Univerzita neexistuje');
+  if (!VISIT_COUNTRIES.includes(uni.country)) v.fail('Poznámky k návštěvám jsou jen pro univerzity v UK a Irsku');
+}
+
+function createVisit(body) {
+  const data = pick(body, VISIT_FIELDS);
+  if (!data.universityId) v.fail('Univerzita: povinné pole');
+  checkVisitUniversity(data.universityId);
+  return repo.findVisit(repo.createVisit(data));
+}
+
+function updateVisit(id, body) {
+  if (!repo.findVisit(id)) throw { status: 404, message: 'Návštěva neexistuje' };
+  const data = pick(body, VISIT_FIELDS);
+  if ('universityId' in data) checkVisitUniversity(data.universityId);
+  repo.updateVisit(id, data);
+  return repo.findVisit(id);
+}
+
+function deleteVisit(id) {
+  if (!repo.deleteVisit(id)) throw { status: 404, message: 'Návštěva neexistuje' };
+}
+
 function saveProgram(id, body) {
   const db = getDb();
   return db.transaction(() => {
     const data = pick(body, PROGRAM_FIELDS);
     let programId = id;
+    const current = id ? repo.findProgram(id) : null;
     if (id) {
-      if (!repo.findProgram(id)) throw { status: 404, message: 'Program neexistuje' };
+      if (!current) throw { status: 404, message: 'Program neexistuje' };
+      applyListRules(data, current);
       repo.updateProgram(id, data);
     } else {
       if (!data.universityId) v.fail('Univerzita: povinné pole');
       if (!data.fieldId) v.fail('Obor: povinné pole');
       if (!data.name) v.fail('Název programu: povinné pole');
+      applyListRules(data, null);
       programId = repo.createProgram(data);
     }
+    if (data.ucasChoice) repo.clearUcasChoice(data.ucasChoice, programId);
+    if (data.listStage === 'shortlist' && !repo.listTasks(programId).length) addDefaultTasks(programId);
     if (body.requirementSets !== undefined) {
       repo.replaceRequirementSets(programId, normalizeRequirementSets(body.requirementSets));
     }
@@ -141,5 +247,5 @@ module.exports = {
   getCatalog, createUniversity, updateUniversity, deleteUniversity,
   createProgram: (body) => saveProgram(null, body),
   updateProgram: (id, body) => saveProgram(id, body),
-  deleteProgram, STATUSES,
+  deleteProgram, STATUSES, addDefaultTasks, createTask, updateTask, deleteTask, createVisit, updateVisit, deleteVisit,
 };

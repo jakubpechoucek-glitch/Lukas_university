@@ -59,7 +59,7 @@ export default function Layout({ children }) {
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
 
       {/* Mobil: spodní lišta s ikonami */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
         {SECTIONS.map((s) => {
           const SectionIcon = s.icon;
           return (
@@ -67,7 +67,7 @@ export default function Layout({ children }) {
               key={s.to}
               to={s.to}
               end={s.end}
-              className={({ isActive }) => `relative flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? `${s.text} font-semibold` : 'text-slate-500'}`}
+              className={({ isActive }) => `relative flex flex-col items-center gap-0.5 py-2 text-[10px] ${isActive ? `${s.text} font-semibold` : 'text-slate-500'}`}
             >
               {({ isActive }) => (
                 <>

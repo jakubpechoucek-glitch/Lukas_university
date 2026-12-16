@@ -71,8 +71,22 @@ export function DataProvider({ children }) {
       return data.data;
     },
     async updateProgramField(id, patch) {
-      setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
-      await call(() => api.put(`/catalog/programs/${id}`, patch));
+      // Stejná pravidla jako na serveru: firm/insurance jen v shortlistu a vždy nejvýš u jednoho programu.
+      setCatalog((c) => ({
+        ...c,
+        programs: c.programs.map((p) => {
+          if (p.id === id) {
+            const next = { ...p, ...patch };
+            return next.listStage === 'shortlist' ? next : { ...next, ucasChoice: null };
+          }
+          return patch.ucasChoice && p.ucasChoice === patch.ucasChoice ? { ...p, ucasChoice: null } : p;
+        }),
+      }));
+      const { data } = await call(() => api.put(`/catalog/programs/${id}`, patch));
+      // Server mohl založit výchozí checklist (vstup do shortlistu) – převezmeme jeho úkoly.
+      if (patch.listStage === 'shortlist') {
+        setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === id ? { ...p, tasks: data.data.tasks } : p)) }));
+      }
     },
     async deleteProgram(id) {
       await call(() => api.delete(`/catalog/programs/${id}`));
@@ -92,6 +106,38 @@ export function DataProvider({ children }) {
     async deleteUniversity(id) {
       await call(() => api.delete(`/catalog/universities/${id}`));
       setCatalog((c) => ({ ...c, universities: c.universities.filter((u) => u.id !== id) }));
+    },
+
+    // --- checklist k přihlášce ---
+    async createTask(programId, task) {
+      const { data } = await call(() => api.post(`/catalog/programs/${programId}/tasks`, task));
+      setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === programId ? { ...p, tasks: [...p.tasks, data.data] } : p)) }));
+    },
+    async updateTask(programId, id, patch) {
+      setCatalog((c) => ({
+        ...c,
+        programs: c.programs.map((p) => (p.id === programId ? { ...p, tasks: p.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) } : p)),
+      }));
+      await call(() => api.put(`/catalog/tasks/${id}`, patch));
+    },
+    async deleteTask(programId, id) {
+      setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === programId ? { ...p, tasks: p.tasks.filter((t) => t.id !== id) } : p)) }));
+      await call(() => api.delete(`/catalog/tasks/${id}`));
+    },
+    async addDefaultTasks(programId) {
+      const { data } = await call(() => api.post(`/catalog/programs/${programId}/tasks/defaults`));
+      setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === programId ? data.data : p)) }));
+    },
+
+    // --- návštěvy univerzit ---
+    async saveVisit(visit) {
+      const { data } = await call(() => (visit.id ? api.put(`/catalog/visits/${visit.id}`, visit) : api.post('/catalog/visits', visit)));
+      setCatalog((c) => ({ ...c, visits: visit.id ? c.visits.map((x) => (x.id === visit.id ? data.data : x)) : [data.data, ...c.visits] }));
+      return data.data;
+    },
+    async deleteVisit(id) {
+      await call(() => api.delete(`/catalog/visits/${id}`));
+      setCatalog((c) => ({ ...c, visits: c.visits.filter((x) => x.id !== id) }));
     },
 
     // --- scénáře ---

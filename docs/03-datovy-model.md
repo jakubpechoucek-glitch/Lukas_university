@@ -69,6 +69,8 @@ dalšího (sourozence) bez změny schématu.
 | category_override | enum | Reach / Target / Likely, ruční přepsání vypočtené kategorie |
 | status | enum | `research`, `considering`, `applying`, `applied`, `offer_conditional`, `offer_unconditional`, `rejected`, `accepted`, `dropped` |
 | priority | int | vlastní pořadí („My Rank“ z ISM šablony) |
+| list_stage | enum? | `longlist` (zvažuji), `shortlist` (finální přihlášky), NULL = mimo seznamy. Limit shortlistu: UK (UCAS) 5, Irsko (CAO) 10 – hlídá server (409) i UI |
+| ucas_choice | enum? | `firm` / `insurance` – zúžení UCAS po nabídkách. Jen u programu v shortlistu z UK, nejvýš jeden firm a jeden insurance; odchod ze shortlistu volbu zruší |
 | notes | text | |
 | created_at / updated_at | timestamp | |
 
@@ -148,7 +150,7 @@ SPA_B, SPA_AB_INITIO, MATH_AA, MATH_AI, …) a **skupiny** pro zkrácený zápis
 |---|---|---|
 | id | PK | |
 | subject_id | FK | |
-| term | text | `G11-S1`, `G11-S2`, `G12-S1`, `G12-S2` |
+| term | text | `G11-S1`, `G11-S2`, `G12-S1` (G12-S2 se nepoužívá – ve 2. semestru G12 se už jen opakuje na IB zkoušky) |
 | name | text | „Unit 1 Test“ |
 | criterion | text? | KU / TL / … |
 | weight | numeric | 0–1 (v UI zobrazeno v %) |
@@ -184,3 +186,10 @@ Počítají se při každém dotazu nebo na klientovi, **neukládají se**:
 - vážený průměr předmětu za pololetí
 - výsledek vyhodnocení programu × scénář (stav, rezerva, důvody)
 - kategorie Reach / Target / Likely
+
+## Checklist a návštěvy
+
+| Tabulka | Účel |
+|---|---|
+| `application_tasks` | úkoly u programu (label, done, due_date); výchozí sada se založí při vstupu programu do shortlistu |
+| `visits` | poznámky z návštěv univerzit v UK a Irsku (datum, druh, hodnocení 1–5, pros/cons, poznámky, co dořešit) |

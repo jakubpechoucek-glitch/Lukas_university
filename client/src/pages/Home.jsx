@@ -8,8 +8,10 @@ import PageHeader from '../components/PageHeader';
 import { subjectAverage, fmtAvg } from '../lib/averages';
 import { roundGrade } from '@calc';
 import { FieldChip, SECTIONS } from '../lib/theme';
+import { useLists } from '../lib/lists';
 
 const [, CATALOG, PREDICTION, SUBJECTS] = SECTIONS;
+const APPLICATIONS = SECTIONS.find((s) => s.to === '/prihlasky');
 
 function CardTitle({ section, children }) {
   const SectionIcon = section.icon;
@@ -81,6 +83,33 @@ function AveragesCard({ student, activeScenario }) {
           })}
         </tbody>
       </table>
+    </Link>
+  );
+}
+
+/** Longlist, shortlist s limity a vybrané firm / insurance. */
+function ListsCard({ catalog }) {
+  const { usage, groups } = useLists();
+  const longlist = catalog.programs.filter((p) => p.listStage === 'longlist').length;
+  const label = (p) => p && `${catalog.universities.find((u) => u.id === p.universityId)?.name} – ${p.name}`;
+  const firm = label(catalog.programs.find((p) => p.ucasChoice === 'firm'));
+  const insurance = label(catalog.programs.find((p) => p.ucasChoice === 'insurance'));
+  return (
+    <Link to="/prihlasky" className="card block border-l-4 border-l-cyan-500 hover:shadow-md">
+      <CardTitle section={APPLICATIONS}>Longlist a shortlist</CardTitle>
+      <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <div><div className="text-2xl font-semibold tabular-nums">{longlist}</div><div className="text-xs text-slate-500">longlist</div></div>
+        {Object.entries(groups).map(([g, def]) => (
+          <div key={g}>
+            <div className="text-2xl font-semibold tabular-nums">{usage[g].count}<span className="text-base text-slate-400"> / {def.limit}</span></div>
+            <div className="text-xs text-slate-500">{def.label}</div>
+          </div>
+        ))}
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-2 text-xs">
+          <dt className="text-slate-500">Firm</dt><dd>{firm ?? '–'}</dd>
+          <dt className="text-slate-500">Insurance</dt><dd>{insurance ?? '–'}</dd>
+        </dl>
+      </div>
     </Link>
   );
 }
@@ -168,6 +197,8 @@ export default function Home() {
           </table>
         </Link>
       </div>
+
+      <ListsCard catalog={catalog} />
 
       <AveragesCard student={student} activeScenario={activeScenario} />
 

@@ -246,3 +246,37 @@ test('diplomaIssues: „celkové skóre < 24“ jen když nevyjde ani s plnými 
   assert.equal(ibTotals(low, null).diplomaIssues.some((i) => i.startsWith('celkové skóre')), false, '23 + až 3 b. může dát 24+');
   assert.equal(ibTotals(low, 0).diplomaIssues.some((i) => i.startsWith('celkové skóre')), true, 'se zadanými 0 b. je to 23 < 24');
 });
+
+import { groupForCountry, shortlistUsage, limitMessage, narrowingWarnings } from '../shared/calc/applications.mjs';
+
+test('přihlášky: skupiny a limity podle země', () => {
+  assert.equal(groupForCountry('GB'), 'UCAS');
+  assert.equal(groupForCountry('ie'), 'CAO');
+  assert.equal(groupForCountry('NL'), null);
+  const unis = [{ id: 1, country: 'GB' }, { id: 2, country: 'IE' }, { id: 3, country: 'NL' }];
+  const progs = [
+    ...Array.from({ length: 5 }, () => ({ universityId: 1, listStage: 'shortlist' })),
+    { universityId: 2, listStage: 'shortlist' }, { universityId: 2, listStage: 'longlist' }, { universityId: 3, listStage: 'shortlist' },
+  ];
+  const usage = shortlistUsage(progs, unis);
+  assert.deepEqual([usage.UCAS.count, usage.UCAS.free], [5, 0]);
+  assert.deepEqual([usage.CAO.count, usage.CAO.free], [1, 9]);
+  assert.match(limitMessage('UCAS', 5), /nejvýš 5/);
+  assert.equal(limitMessage('CAO', 9), null);
+});
+
+test('přihlášky: varování při zúžení firm / insurance', () => {
+  assert.deepEqual(narrowingWarnings([{ choice: 'firm', margin: 0 }, { choice: 'insurance', margin: 3 }]), []);
+  assert.equal(narrowingWarnings([{ choice: 'firm', margin: 3 }, { choice: 'insurance', margin: 1 }]).length, 1);
+  assert.equal(narrowingWarnings([{ choice: 'insurance', margin: 1 }]).length, 1);
+  assert.equal(narrowingWarnings([{ choice: 'firm', margin: null }, { choice: 'insurance', margin: 2 }]).length, 0);
+});
+
+import { daysUntil, KEY_DATES, DEFAULT_TASKS } from '../shared/calc/deadlines.mjs';
+
+test('termíny: dny do uzávěrky a výchozí checklisty', () => {
+  assert.equal(daysUntil('2027-01-13', '2026-12-16'), 28);
+  assert.equal(daysUntil('2026-10-15', '2026-12-16'), -62);
+  assert.ok(KEY_DATES.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.url));
+  assert.ok(DEFAULT_TASKS.UCAS.length && DEFAULT_TASKS.CAO.length && DEFAULT_TASKS.OTHER.length);
+});
