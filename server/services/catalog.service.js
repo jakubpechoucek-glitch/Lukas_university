@@ -213,6 +213,51 @@ function deleteVisit(id) {
   if (!repo.deleteVisit(id)) throw { status: 404, message: 'Návštěva neexistuje' };
 }
 
+// --- open days (jen UK a Irsko) ---
+const OPEN_DAY_FIELDS = {
+  universityId: (x) => v.optionalInt(x, 'Univerzita', { min: 1 }),
+  startDate: (x) => {
+    const d = v.optionalText(x);
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) v.fail('Datum: očekáváno RRRR-MM-DD');
+    return d;
+  },
+  periodText: v.optionalText,
+  kind: (x) => v.oneOf(x, 'Druh', ['on_campus', 'online'], 'on_campus'),
+  status: (x) => v.oneOf(x, 'Stav termínu', ['confirmed', 'expected'], 'expected'),
+  label: v.optionalText, url: v.optionalText, note: v.optionalText,
+  planned: (x) => (x ? 1 : 0),
+};
+
+function checkOpenDay(data, current) {
+  const universityId = 'universityId' in data ? data.universityId : current?.universityId;
+  if (!universityId) v.fail('Univerzita: povinné pole');
+  checkVisitUniversity(universityId);
+  const startDate = 'startDate' in data ? data.startDate : current?.startDate;
+  const period = 'periodText' in data ? data.periodText : current?.periodText;
+  if (!startDate && !period) v.fail('Zadejte datum, nebo aspoň očekávané období');
+  // Datum zadané ručně znamená potvrzený termín, pokud stav nebyl výslovně uveden.
+  if (data.startDate && !('status' in data)) data.status = 'confirmed';
+}
+
+function createOpenDay(body) {
+  const data = pick(body, OPEN_DAY_FIELDS);
+  checkOpenDay(data, null);
+  return repo.findOpenDay(repo.createOpenDay(data));
+}
+
+function updateOpenDay(id, body) {
+  const current = repo.findOpenDay(id);
+  if (!current) throw { status: 404, message: 'Termín neexistuje' };
+  const data = pick(body, OPEN_DAY_FIELDS);
+  checkOpenDay(data, current);
+  repo.updateOpenDay(id, data);
+  return repo.findOpenDay(id);
+}
+
+function deleteOpenDay(id) {
+  if (!repo.deleteOpenDay(id)) throw { status: 404, message: 'Termín neexistuje' };
+}
+
 function saveProgram(id, body) {
   const db = getDb();
   return db.transaction(() => {
@@ -248,4 +293,5 @@ module.exports = {
   createProgram: (body) => saveProgram(null, body),
   updateProgram: (id, body) => saveProgram(id, body),
   deleteProgram, STATUSES, addDefaultTasks, createTask, updateTask, deleteTask, createVisit, updateVisit, deleteVisit,
+  createOpenDay, updateOpenDay, deleteOpenDay,
 };

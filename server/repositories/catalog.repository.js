@@ -48,6 +48,13 @@ function mapVisit(r) {
   };
 }
 
+function mapOpenDay(r) {
+  return {
+    id: r.id, universityId: r.university_id, startDate: r.start_date, periodText: r.period_text, kind: r.kind,
+    status: r.status, label: r.label, url: r.url, note: r.note, planned: !!r.planned,
+  };
+}
+
 function attachRequirements(programs) {
   const db = getDb();
   for (const p of programs) p.tasks = [];
@@ -81,6 +88,7 @@ function getCatalog() {
     universities: db.prepare('SELECT * FROM universities ORDER BY name').all().map(mapUniversity),
     programs: attachRequirements(db.prepare('SELECT * FROM programs ORDER BY id').all().map(mapProgram)),
     visits: db.prepare('SELECT * FROM visits ORDER BY visit_date DESC, id DESC').all().map(mapVisit),
+    openDays: db.prepare('SELECT * FROM open_days ORDER BY start_date IS NULL, start_date, id').all().map(mapOpenDay),
   };
 }
 
@@ -119,7 +127,7 @@ function insert(table, columns, data) {
 function update(table, columns, id, data) {
   const keys = Object.keys(data).filter((k) => columns[k]);
   if (!keys.length) return;
-  const stamp = table === 'universities' || table === 'programs' || table === 'visits' ? ", updated_at = datetime('now')" : '';
+  const stamp = table === 'universities' || table === 'programs' || table === 'visits' || table === 'open_days' ? ", updated_at = datetime('now')" : '';
   const sql = `UPDATE ${table} SET ${keys.map((k) => `${columns[k]} = @${k}`).join(', ')}${stamp} WHERE id = @id`;
   getDb().prepare(sql).run({ ...data, id });
 }
@@ -177,6 +185,19 @@ const createVisit = (data) => insert('visits', VISIT_COLUMNS, data);
 const updateVisit = (id, data) => update('visits', VISIT_COLUMNS, id, data);
 const deleteVisit = (id) => getDb().prepare('DELETE FROM visits WHERE id = ?').run(id).changes;
 
+// --- open days ---
+const OPEN_DAY_COLUMNS = {
+  universityId: 'university_id', startDate: 'start_date', periodText: 'period_text', kind: 'kind',
+  status: 'status', label: 'label', url: 'url', note: 'note', planned: 'planned',
+};
+const findOpenDay = (id) => {
+  const r = getDb().prepare('SELECT * FROM open_days WHERE id = ?').get(id);
+  return r ? mapOpenDay(r) : null;
+};
+const createOpenDay = (data) => insert('open_days', OPEN_DAY_COLUMNS, data);
+const updateOpenDay = (id, data) => update('open_days', OPEN_DAY_COLUMNS, id, data);
+const deleteOpenDay = (id) => getDb().prepare('DELETE FROM open_days WHERE id = ?').run(id).changes;
+
 function replaceRequirementSets(programId, sets) {
   const db = getDb();
   db.prepare('DELETE FROM requirement_sets WHERE program_id = ?').run(programId);
@@ -200,4 +221,5 @@ module.exports = {
   getCatalog, findProgram, findUniversity, createUniversity, updateUniversity, deleteUniversity, countPrograms,
   createProgram, updateProgram, deleteProgram, replaceRequirementSets, countShortlist, clearUcasChoice,
   findTask, listTasks, addTask, updateTask, deleteTask, findVisit, createVisit, updateVisit, deleteVisit,
+  findOpenDay, createOpenDay, updateOpenDay, deleteOpenDay,
 };

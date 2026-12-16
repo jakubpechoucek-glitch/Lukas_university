@@ -1,0 +1,346 @@
+{
+ "version": 1,
+ "source": "rešerše oficiálních stránek škol (prosinec 2026)",
+ "openDays": [
+  {
+   "university": "University of Exeter",
+   "startDate": "2027-06-02",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Kampus Penryn (Cornwall)",
+   "url": "https://www.exeter.ac.uk/open-days/undergraduate",
+   "note": "Rezervace se otevírá zhruba v dubnu."
+  },
+  {
+   "university": "University of Exeter",
+   "startDate": "2027-06-04",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Streatham a St Luke's (Exeter)",
+   "url": "https://www.exeter.ac.uk/open-days/undergraduate",
+   "note": "Rezervace se otevírá zhruba v dubnu."
+  },
+  {
+   "university": "University of Exeter",
+   "startDate": "2027-06-05",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Streatham a St Luke's (Exeter)",
+   "url": "https://www.exeter.ac.uk/open-days/undergraduate",
+   "note": "Rezervace se otevírá zhruba v dubnu."
+  },
+  {
+   "university": "University of Birmingham",
+   "startDate": "2027-06-25",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Letní open day",
+   "url": "https://www.birmingham.ac.uk/visit/open-days",
+   "note": "Rezervace zatím není otevřená – lze se zaregistrovat k upozornění."
+  },
+  {
+   "university": "University of Birmingham",
+   "startDate": "2027-06-26",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Letní open day",
+   "url": "https://www.birmingham.ac.uk/visit/open-days",
+   "note": "Rezervace zatím není otevřená – lze se zaregistrovat k upozornění."
+  },
+  {
+   "university": "University of Leeds",
+   "startDate": "2027-06-11",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Undergraduate open day",
+   "url": "https://www.leeds.ac.uk/undergraduate-open-days",
+   "note": "Rezervace se otevře později."
+  },
+  {
+   "university": "University of Leeds",
+   "startDate": "2027-06-12",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Undergraduate open day",
+   "url": "https://www.leeds.ac.uk/undergraduate-open-days",
+   "note": "Rezervace se otevře později."
+  },
+  {
+   "university": "University of Leeds",
+   "startDate": "2027-10-02",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Undergraduate open day",
+   "url": "https://www.leeds.ac.uk/undergraduate-open-days",
+   "note": "Rezervace se otevře později."
+  },
+  {
+   "university": "University of Leeds",
+   "startDate": "2027-10-16",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Undergraduate open day",
+   "url": "https://www.leeds.ac.uk/undergraduate-open-days",
+   "note": "Rezervace se otevře později."
+  },
+  {
+   "university": "University of Liverpool",
+   "startDate": "2027-06-25",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Open day pro nástup 2028",
+   "url": "https://www.liverpool.ac.uk/undergraduate/open-days-and-visits/on-campus-events/open-day-interest",
+   "note": "Podzimní termíny univerzita teprve oznámí. Rezervace zatím není otevřená."
+  },
+  {
+   "university": "University of Liverpool",
+   "startDate": "2027-06-26",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Open day pro nástup 2028",
+   "url": "https://www.liverpool.ac.uk/undergraduate/open-days-and-visits/on-campus-events/open-day-interest",
+   "note": "Podzimní termíny univerzita teprve oznámí. Rezervace zatím není otevřená."
+  },
+  {
+   "university": "University of Limerick",
+   "startDate": "2027-01-16",
+   "periodText": null,
+   "kind": "on_campus",
+   "status": "confirmed",
+   "label": "Spring open day (9:30–15:00)",
+   "url": "https://www.ul.ie/event/january-open-day",
+   "note": "Ještě před CAO pro nástup 2027 – hodí se jako první seznámení se školou."
+  },
+  {
+   "university": "University of Bath",
+   "startDate": null,
+   "periodText": "červen 2027",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.bath.ac.uk/topics/open-days-visits-and-campus-tours/",
+   "note": "Škola potvrzuje, že další open days budou v červnu 2027. Loni: 12.–13. 6. a 10. 10."
+  },
+  {
+   "university": "Lancaster University",
+   "startDate": null,
+   "periodText": "červen–červenec 2027",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.lancaster.ac.uk/open-days/undergraduate-open-days/",
+   "note": "Škola uvádí červen a červenec 2027. Loni: 27. 6., 11. 7., 12. 9., 17. 10."
+  },
+  {
+   "university": "Durham University",
+   "startDate": null,
+   "periodText": "červen a září 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://dur.ac.uk/visit-us/open-days/undergraduate/",
+   "note": "Loni: červen a 18.–19. 9. Škola nabízí registraci k oznámení termínů."
+  },
+  {
+   "university": "University of Edinburgh",
+   "startDate": null,
+   "periodText": "červen, září, říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://study.ed.ac.uk/undergraduate/open-days-events-visits/open-day",
+   "note": "Škola zveřejní termíny, až je potvrdí. Loni: 22. 6., 26. 9., 24. 10."
+  },
+  {
+   "university": "University of Glasgow",
+   "startDate": null,
+   "periodText": "2027 (termíny zatím nejsou)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.gla.ac.uk/opendays",
+   "note": "Registrace začne počátkem roku. Loni: 2. 9., 24. 10. (online 23. 4.)."
+  },
+  {
+   "university": "University of Bristol",
+   "startDate": null,
+   "periodText": "2027 (termíny zatím nejsou)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.bristol.ac.uk/study/undergraduate/visits/open-days",
+   "note": "Loni: 31. 10. (+ červen)."
+  },
+  {
+   "university": "Cardiff University",
+   "startDate": null,
+   "periodText": "červen a říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.cardiff.ac.uk/study/undergraduate/open-days-visits",
+   "note": "Loni: 26.–27. 6. a 17. 10."
+  },
+  {
+   "university": "Newcastle University",
+   "startDate": null,
+   "periodText": "červen, říjen, listopad 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ncl.ac.uk/study/meet/undergraduate-open-day",
+   "note": "Loni: 26.–27. 6., 3. 10., 21. 11."
+  },
+  {
+   "university": "University of Nottingham",
+   "startDate": null,
+   "periodText": "červen, září, říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.nottingham.ac.uk/opendays",
+   "note": "Rezervace pro 2027 zatím nejsou otevřené. Loni: 26. 6., 12. 9., 10. 10."
+  },
+  {
+   "university": "University of Southampton",
+   "startDate": null,
+   "periodText": "2027 (škola oznámí začátkem roku)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.southampton.ac.uk/open-days/undergraduate",
+   "note": "Loni: 27. 9., 11. 10., 7. 11."
+  },
+  {
+   "university": "University College London",
+   "startDate": null,
+   "periodText": "2027 (termíny zatím nejsou)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ucl.ac.uk/prospective-students/open-days/undergraduate-open-days",
+   "note": "Červnové open days 2026 byly kvůli počasí zrušeny; loni dále září a listopad podle fakult."
+  },
+  {
+   "university": "King's College London",
+   "startDate": null,
+   "periodText": "léto 2027 (konkrétní dny zatím nejsou)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.kcl.ac.uk/study/undergraduate/events/open-days",
+   "note": "Škola potvrzuje open days v létě 2027. Loni: 13. 6., 27. 6., 11. 7., 5. 9."
+  },
+  {
+   "university": "University of Warwick",
+   "startDate": null,
+   "periodText": "červen a říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://warwick.ac.uk/study/undergraduate/open-days/",
+   "note": "Říjnová rezervace se obvykle otevírá v polovině srpna. Loni: 20. a 27. 6., 10. a 24. 10."
+  },
+  {
+   "university": "University of East Anglia",
+   "startDate": null,
+   "periodText": "2027 (termíny budou brzy)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.uea.ac.uk/visit/open-days",
+   "note": "Škola slibuje zveřejnění v nejbližší době. Kontakt: recruitmentevents@uea.ac.uk"
+  },
+  {
+   "university": "City St George's, University of London",
+   "startDate": null,
+   "periodText": "2027 (termíny zatím nejsou)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.citystgeorges.ac.uk/study/visit-us/undergraduate-open-days",
+   "note": "Loni open days v červnu, říjnu a listopadu."
+  },
+  {
+   "university": "Loughborough University",
+   "startDate": null,
+   "periodText": "září a listopad 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://lboro.ac.uk/study/open-events/open-days/",
+   "note": "Rezervace se otevře začátkem roku. Loni: 18.–19. 9. a 14. 11."
+  },
+  {
+   "university": "University of St Andrews",
+   "startDate": null,
+   "periodText": "online dny 2027 (ověřit)",
+   "kind": "online",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ucas.com/events/university-of-st-andrews-undergraduate-visiting-day-online-480616",
+   "note": "Zdroje se rozcházejí (online 23. 6. dle UCAS, 28. 4. dle kalendáře školy) – ověřte na stránkách školy."
+  },
+  {
+   "university": "University College Dublin",
+   "startDate": null,
+   "periodText": "listopad 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ucd.ie/myucd/visiting-ucd/events",
+   "note": "Loni 14. 11. 2026, předloni 8. 11. 2025."
+  },
+  {
+   "university": "Trinity College Dublin",
+   "startDate": null,
+   "periodText": "listopad 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.tcd.ie/openday",
+   "note": "Podle školy se datum oznámí v únoru a registrace začne 1. 8. 2027. Loni: 21. 11."
+  },
+  {
+   "university": "Dublin City University",
+   "startDate": null,
+   "periodText": "květen a listopad 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.dcu.ie/studentrecruitment/open-days",
+   "note": "Jarní open day v květnu 2027 má datum zatím TBC. Loni: 13.–14. 11."
+  },
+  {
+   "university": "University College Cork",
+   "startDate": null,
+   "periodText": "březen a říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ucc.ie/en/study/upcomingeventsinucc",
+   "note": "Jarní open evening (zhruba březen); loni 10. 10. 2026."
+  },
+  {
+   "university": "University of Limerick",
+   "startDate": null,
+   "periodText": "říjen 2027 (odhad)",
+   "kind": "on_campus",
+   "status": "expected",
+   "label": null,
+   "url": "https://www.ul.ie/study/undergraduate/events",
+   "note": "Loni 15.–16. 10. 2026."
+  }
+ ]
+}
