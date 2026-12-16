@@ -11,5 +11,12 @@ router.delete('/universities/:id', ctrl.deleteUniversity);
 router.post('/programs', ctrl.createProgram);
 router.put('/programs/:id', ctrl.updateProgram);
 router.delete('/programs/:id', ctrl.deleteProgram);
+router.post('/programs/:id/tasks', ctrl.createTask);
+router.post('/programs/:id/tasks/defaults', ctrl.addDefaultTasks);
+router.put('/tasks/:id', ctrl.updateTask);
+router.delete('/tasks/:id', ctrl.deleteTask);
+router.post('/visits', ctrl.createVisit);
+router.put('/visits/:id', ctrl.updateVisit);
+router.delete('/visits/:id', ctrl.deleteVisit);
 
 module.exports = router;

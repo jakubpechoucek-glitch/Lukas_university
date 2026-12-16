@@ -206,3 +206,12 @@ test('přihlášky: varování při zúžení firm / insurance', () => {
   assert.equal(narrowingWarnings([{ choice: 'insurance', margin: 1 }]).length, 1);
   assert.equal(narrowingWarnings([{ choice: 'firm', margin: null }, { choice: 'insurance', margin: 2 }]).length, 0);
 });
+
+import { daysUntil, KEY_DATES, DEFAULT_TASKS } from '../shared/calc/deadlines.mjs';
+
+test('termíny: dny do uzávěrky a výchozí checklisty', () => {
+  assert.equal(daysUntil('2027-01-13', '2026-12-16'), 28);
+  assert.equal(daysUntil('2026-10-15', '2026-12-16'), -62);
+  assert.ok(KEY_DATES.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.url));
+  assert.ok(DEFAULT_TASKS.UCAS.length && DEFAULT_TASKS.CAO.length && DEFAULT_TASKS.OTHER.length);
+});

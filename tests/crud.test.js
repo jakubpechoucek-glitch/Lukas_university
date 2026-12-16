@@ -236,3 +236,43 @@ test('předměty: G12-S2 už není povolené pololetí', async () => {
   assert.equal(res.status, 201);
   await api('delete', `/api/assessments/${res.body.data.id}`);
 });
+
+test('checklist: výchozí úkoly při vstupu do shortlistu, přidání, odškrtnutí, smazání', async () => {
+  const ie = (await programsOf('IE'))[0];
+  let { body } = await api('get', '/api/catalog');
+  let prog = body.data.programs.find((p) => p.id === ie.id);
+  assert.ok(prog.tasks.length >= 5, 'Irsko je v shortlistu z předchozího testu, úkoly se založily');
+  assert.ok(prog.tasks.some((t) => /CAO/.test(t.label)));
+
+  let res = await api('post', `/api/catalog/programs/${ie.id}/tasks`).send({ label: 'Poslat motivační dopis', dueDate: '2027-01-15' });
+  assert.equal(res.status, 201);
+  const task = res.body.data;
+  res = await api('put', `/api/catalog/tasks/${task.id}`).send({ done: true });
+  assert.equal(res.body.data.done, true);
+  assert.equal(res.body.data.label, 'Poslat motivační dopis');
+  assert.equal((await api('put', `/api/catalog/tasks/${task.id}`).send({ dueDate: 'zítra' })).status, 422);
+  assert.equal((await api('post', `/api/catalog/programs/${ie.id}/tasks`).send({ label: ' ' })).status, 422);
+  assert.equal((await api('delete', `/api/catalog/tasks/${task.id}`)).status, 204);
+
+  const before = prog.tasks.length;
+  res = await api('post', `/api/catalog/programs/${ie.id}/tasks/defaults`);
+  assert.equal(res.body.data.tasks.length, before, 'doplnění výchozích nevytváří duplicity');
+});
+
+test('návštěvy: jen UK a Irsko', async () => {
+  const { universities } = (await api('get', '/api/catalog')).body.data;
+  const gb = universities.find((u) => u.country === 'GB');
+  const nl = universities.find((u) => u.country === 'NL');
+
+  let res = await api('post', '/api/catalog/visits').send({ universityId: gb.id, visitDate: '2026-11-20', kind: 'open_day', rating: 4, pros: 'campus', notes: 'moc hezké' });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  const visit = res.body.data;
+  assert.equal(visit.rating, 4);
+  assert.equal((await api('post', '/api/catalog/visits').send({ universityId: nl.id })).status, 422);
+  assert.equal((await api('put', `/api/catalog/visits/${visit.id}`).send({ rating: 9 })).status, 422);
+  res = await api('put', `/api/catalog/visits/${visit.id}`).send({ cons: 'drahé ubytování' });
+  assert.equal(res.body.data.cons, 'drahé ubytování');
+  assert.equal(res.body.data.pros, 'campus');
+  assert.equal((await api('get', '/api/catalog')).body.data.visits.length, 1);
+  assert.equal((await api('delete', `/api/catalog/visits/${visit.id}`)).status, 204);
+});

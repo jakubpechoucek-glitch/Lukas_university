@@ -37,8 +37,23 @@ function mapRule(r) {
   return { id: r.id, subjects: parseJson(r.subjects), level: r.level, minGrade: r.min_grade, count: r.count, note: r.note };
 }
 
+function mapTask(r) {
+  return { id: r.id, programId: r.program_id, label: r.label, done: !!r.done, dueDate: r.due_date, sortOrder: r.sort_order };
+}
+
+function mapVisit(r) {
+  return {
+    id: r.id, universityId: r.university_id, visitDate: r.visit_date, kind: r.kind, rating: r.rating,
+    pros: r.pros, cons: r.cons, notes: r.notes, followUp: r.follow_up,
+  };
+}
+
 function attachRequirements(programs) {
   const db = getDb();
+  for (const p of programs) p.tasks = [];
+  const taskRows = db.prepare('SELECT * FROM application_tasks ORDER BY sort_order, id').all();
+  const byProgram = new Map(programs.map((p) => [p.id, p]));
+  for (const t of taskRows) byProgram.get(t.program_id)?.tasks.push(mapTask(t));
   const byId = new Map(programs.map((p) => [p.id, p]));
   const ids = [...byId.keys()];
   if (!ids.length) return programs;
@@ -65,6 +80,7 @@ function getCatalog() {
     fields: db.prepare('SELECT id, name, ranking_label AS rankingLabel, ranking_url AS rankingUrl, sort_order AS sortOrder FROM fields ORDER BY sort_order, name').all(),
     universities: db.prepare('SELECT * FROM universities ORDER BY name').all().map(mapUniversity),
     programs: attachRequirements(db.prepare('SELECT * FROM programs ORDER BY id').all().map(mapProgram)),
+    visits: db.prepare('SELECT * FROM visits ORDER BY visit_date DESC, id DESC').all().map(mapVisit),
   };
 }
 
@@ -103,7 +119,7 @@ function insert(table, columns, data) {
 function update(table, columns, id, data) {
   const keys = Object.keys(data).filter((k) => columns[k]);
   if (!keys.length) return;
-  const stamp = table === 'universities' || table === 'programs' ? ", updated_at = datetime('now')" : '';
+  const stamp = table === 'universities' || table === 'programs' || table === 'visits' ? ", updated_at = datetime('now')" : '';
   const sql = `UPDATE ${table} SET ${keys.map((k) => `${columns[k]} = @${k}`).join(', ')}${stamp} WHERE id = @id`;
   getDb().prepare(sql).run({ ...data, id });
 }
@@ -131,6 +147,36 @@ function clearUcasChoice(choice, exceptId) {
   getDb().prepare('UPDATE programs SET ucas_choice = NULL WHERE ucas_choice = ? AND id != ?').run(choice, exceptId);
 }
 
+// --- checklist k přihlášce ---
+const findTask = (id) => {
+  const r = getDb().prepare('SELECT * FROM application_tasks WHERE id = ?').get(id);
+  return r ? mapTask(r) : null;
+};
+const listTasks = (programId) => getDb().prepare('SELECT * FROM application_tasks WHERE program_id = ? ORDER BY sort_order, id').all(programId).map(mapTask);
+
+function addTask(programId, label, dueDate = null) {
+  const next = getDb().prepare('SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM application_tasks WHERE program_id = ?').get(programId).n;
+  return getDb().prepare('INSERT INTO application_tasks (program_id, label, due_date, sort_order) VALUES (?, ?, ?, ?)')
+    .run(programId, label, dueDate, next).lastInsertRowid;
+}
+
+const TASK_COLUMNS = { label: 'label', done: 'done', dueDate: 'due_date' };
+const updateTask = (id, data) => update('application_tasks', TASK_COLUMNS, id, data);
+const deleteTask = (id) => getDb().prepare('DELETE FROM application_tasks WHERE id = ?').run(id).changes;
+
+// --- návštěvy ---
+const VISIT_COLUMNS = {
+  universityId: 'university_id', visitDate: 'visit_date', kind: 'kind', rating: 'rating',
+  pros: 'pros', cons: 'cons', notes: 'notes', followUp: 'follow_up',
+};
+const findVisit = (id) => {
+  const r = getDb().prepare('SELECT * FROM visits WHERE id = ?').get(id);
+  return r ? mapVisit(r) : null;
+};
+const createVisit = (data) => insert('visits', VISIT_COLUMNS, data);
+const updateVisit = (id, data) => update('visits', VISIT_COLUMNS, id, data);
+const deleteVisit = (id) => getDb().prepare('DELETE FROM visits WHERE id = ?').run(id).changes;
+
 function replaceRequirementSets(programId, sets) {
   const db = getDb();
   db.prepare('DELETE FROM requirement_sets WHERE program_id = ?').run(programId);
@@ -153,4 +199,5 @@ function replaceRequirementSets(programId, sets) {
 module.exports = {
   getCatalog, findProgram, findUniversity, createUniversity, updateUniversity, deleteUniversity, countPrograms,
   createProgram, updateProgram, deleteProgram, replaceRequirementSets, countShortlist, clearUcasChoice,
+  findTask, listTasks, addTask, updateTask, deleteTask, findVisit, createVisit, updateVisit, deleteVisit,
 };

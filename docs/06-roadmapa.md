@@ -56,6 +56,7 @@
 - Limity shortlistu: UK (UCAS) max. 5, Irsko (CAO) max. 10.
 - Zúžení UCAS po nabídkách: jedna **firm** a jedna **insurance**, ostatní nabídky se odmítnou; varování, když insurance nemá nižší požadavky než firm.
 - Pololetí G12-S2 odstraněno.
+- Záložka **Termíny** (UCAS a CAO pro nástup 2028/29, zatím odhady z cyklu 2027 – po zveřejnění přepsat v `shared/calc/deadlines.mjs`), **Checklist** k přihlášce (výchozí úkoly pro UCAS/CAO při vstupu do shortlistu) a **Návštěvy** (poznámky z open days, jen UK a Irsko).
 
 ### Fáze 5 – Rozšíření (podle potřeby)
 - Nadcházející termíny a kalendář (export do Google Calendar).

@@ -186,3 +186,10 @@ Počítají se při každém dotazu nebo na klientovi, **neukládají se**:
 - vážený průměr předmětu za pololetí
 - výsledek vyhodnocení programu × scénář (stav, rezerva, důvody)
 - kategorie Reach / Target / Likely
+
+## Checklist a návštěvy
+
+| Tabulka | Účel |
+|---|---|
+| `application_tasks` | úkoly u programu (label, done, due_date); výchozí sada se založí při vstupu programu do shortlistu |
+| `visits` | poznámky z návštěv univerzit v UK a Irsku (datum, druh, hodnocení 1–5, pros/cons, poznámky, co dořešit) |
