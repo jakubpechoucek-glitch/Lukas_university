@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import { evaluateProgram } from '@calc';
 import { useAuth } from '../context/AuthContext';
 import { useData, scenarioSubjects, scenarioTotals, useEvaluation } from '../context/DataContext';
-import { STATUS_META, PROGRAM_STATUSES, formatDate } from '../lib/format';
+import { STATUS_META, PROGRAM_STATUSES, formatDate, scoreText } from '../lib/format';
 import PageHeader from '../components/PageHeader';
 import { subjectAverage, fmtAvg } from '../lib/averages';
 import { roundGrade } from '@calc';
 import { FieldChip, SECTIONS } from '../lib/theme';
 import { useLists } from '../lib/lists';
 
-const [, CATALOG, PREDICTION, SUBJECTS, , APPLICATIONS] = SECTIONS;
+const [, CATALOG, PREDICTION, SUBJECTS] = SECTIONS;
+const APPLICATIONS = SECTIONS.find((s) => s.to === '/prihlasky');
 
 function CardTitle({ section, children }) {
   const SectionIcon = section.icon;
@@ -31,7 +32,8 @@ function AveragesCard({ student, activeScenario }) {
         <CardTitle section={SUBJECTS}>Vážené průměry</CardTitle>
         {avgTotals && (
           <div className="text-right text-xs text-slate-500">
-            IB podle průměrů <span className="text-lg font-semibold tabular-nums text-emerald-700">{avgTotals.total}</span> / 45
+            IB podle průměrů <span className="text-lg font-semibold tabular-nums text-emerald-700">{scoreText(avgTotals)}</span> / 45
+            {!avgTotals.coreKnown && <div className="text-amber-700" title="Univerzity počítají celkové skóre včetně TOK+EE (až +3 b.)">bez TOK+EE (0–3 b.)</div>}
           </div>
         )}
       </div>
@@ -143,10 +145,15 @@ export default function Home() {
 
   if (!catalog || !student) return null;
   const totals = scenarioTotals(student.subjects, activeScenario);
-  const upcoming = student.assessments
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const ungraded = student.assessments
     .filter((a) => a.dueDate && a.grade === null)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
-    .slice(0, 5);
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  // Budoucí (vč. dneška) nahoře, proběhlé bez známky dole pod čarou.
+  const upcoming = ungraded.filter((a) => a.dueDate >= todayIso).slice(0, 5);
+  const awaitingGrade = ungraded.filter((a) => a.dueDate < todayIso);
+  const subjectName = (id) => student.subjects.find((s) => s.id === id)?.displayName;
   const tracked = catalog.programs.filter((p) => !['research', 'considering', 'dropped'].includes(p.status));
   const uni = (id) => catalog.universities.find((u) => u.id === id)?.name;
 
@@ -157,8 +164,16 @@ export default function Home() {
       <div className="grid gap-4 md:grid-cols-3">
         <Link to="/predikce" className="card block border-l-4 border-l-violet-500 hover:shadow-md">
           <CardTitle section={PREDICTION}>Aktivní scénář „{activeScenario?.name}“</CardTitle>
-          <div className="mt-1 text-4xl font-semibold tabular-nums">{totals.total}<span className="text-lg text-slate-400"> / 45</span></div>
+          <div className="mt-1 text-4xl font-semibold tabular-nums">{scoreText(totals)}<span className="text-lg text-slate-400"> / 45</span></div>
+          <div className="text-sm text-slate-600" title="Univerzity počítají celkové skóre včetně TOK+EE (až +3 b.)">
+            předměty {totals.subjectsTotal} / 42 + TOK+EE {totals.coreKnown ? `${totals.corePoints} / 3` : 'nezadáno'}
+          </div>
           <div className="text-sm text-slate-600">HL {totals.hlProfile.join('-')} · SL součet {totals.slSum}</div>
+          {!totals.coreKnown && (
+            <div className="mt-1 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">
+              ⚠️ Rozpětí, protože TOK+EE zatím není zadáno (0–3 b.). Univerzity počítají celkové skóre včetně nich. Zadejte v Predikci.
+            </div>
+          )}
           {totals.diplomaIssues.length > 0 && <div className="mt-1 text-sm text-red-600">Diplom: {totals.diplomaIssues.join(', ')}</div>}
         </Link>
 
@@ -210,13 +225,31 @@ export default function Home() {
                 {upcoming.map((a) => (
                   <li key={a.id} className="flex gap-3">
                     <span className="w-24 shrink-0 tabular-nums text-slate-600">{formatDate(a.dueDate)}</span>
-                    <span className="text-slate-500">{student.subjects.find((s) => s.id === a.subjectId)?.displayName}</span>
+                    <span className="text-slate-500">{subjectName(a.subjectId)}</span>
                     <span>{a.name}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">Žádné termíny – doplňte je u assessmentů v <Link className="text-emerald-700 hover:underline" to="/predmety">Předmětech</Link>.</p>
+              <p className="text-sm text-slate-500">
+                {awaitingGrade.length
+                  ? 'Žádné budoucí termíny.'
+                  : <>Žádné termíny – doplňte je u assessmentů v <Link className="text-emerald-700 hover:underline" to="/predmety">Předmětech</Link>.</>}
+              </p>
+            )}
+            {awaitingGrade.length > 0 && (
+              <div className="mt-3 border-t border-slate-200 pt-2">
+                <div className="mb-1 text-xs font-medium uppercase tracking-wide text-amber-700">Čeká na známku</div>
+                <ul className="space-y-1 text-sm">
+                  {awaitingGrade.map((a) => (
+                    <li key={a.id} className="flex gap-3">
+                      <span className="w-24 shrink-0 tabular-nums text-slate-400">{formatDate(a.dueDate)}</span>
+                      <span className="text-slate-400">{subjectName(a.subjectId)}</span>
+                      <span className="text-slate-600">{a.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
           {tracked.length > 0 && (

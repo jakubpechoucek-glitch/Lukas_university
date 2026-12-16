@@ -10,6 +10,7 @@ import Prediction from './pages/Prediction';
 import Subjects from './pages/Subjects';
 import Matrix from './pages/Matrix';
 import Applications from './pages/Applications';
+import IA from './pages/IA';
 
 function DataGate() {
   const { catalog, student, error, reload } = useData();
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/predmety" element={<Subjects />} />
             <Route path="/matice" element={<Matrix />} />
             <Route path="/prihlasky" element={<Applications />} />
+            <Route path="/ia" element={<IA />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
