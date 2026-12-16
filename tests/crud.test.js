@@ -276,3 +276,32 @@ test('návštěvy: jen UK a Irsko', async () => {
   assert.equal((await api('get', '/api/catalog')).body.data.visits.length, 1);
   assert.equal((await api('delete', `/api/catalog/visits/${visit.id}`)).status, 204);
 });
+
+test('open days: seed z rešerše, přidání vlastního termínu, plánování, jen UK a Irsko', async () => {
+  const { universities, openDays } = (await api('get', '/api/catalog')).body.data;
+  assert.ok(openDays.length > 30, 'seed nahrál termíny');
+  const exeter = universities.find((u) => u.name === 'University of Exeter');
+  const confirmed = openDays.filter((d) => d.status === 'confirmed' && d.startDate);
+  assert.ok(confirmed.some((d) => d.universityId === exeter.id && d.startDate === '2027-06-04'));
+  assert.ok(openDays.some((d) => d.status === 'expected' && !d.startDate && d.periodText), 'očekávané termíny bez data');
+
+  const nl = universities.find((u) => u.country === 'NL');
+  assert.equal((await api('post', '/api/catalog/open-days').send({ universityId: nl.id, startDate: '2027-06-01' })).status, 422);
+  assert.equal((await api('post', '/api/catalog/open-days').send({ universityId: exeter.id })).status, 422, 'chybí datum i období');
+  assert.equal((await api('post', '/api/catalog/open-days').send({ universityId: exeter.id, startDate: 'brzy' })).status, 422);
+
+  let res = await api('post', '/api/catalog/open-days').send({ universityId: exeter.id, startDate: '2027-07-10', label: 'Vlastní' });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  assert.equal(res.body.data.status, 'confirmed', 'ručně zadané datum = potvrzený termín');
+  const id = res.body.data.id;
+  res = await api('put', `/api/catalog/open-days/${id}`).send({ planned: true });
+  assert.equal(res.body.data.planned, true);
+  assert.equal(res.body.data.startDate, '2027-07-10');
+
+  // Očekávaný termín lze potvrdit zadáním data.
+  const expected = openDays.find((d) => d.status === 'expected' && !d.startDate);
+  res = await api('put', `/api/catalog/open-days/${expected.id}`).send({ startDate: '2027-06-18' });
+  assert.equal(res.body.data.status, 'confirmed');
+  assert.equal((await api('delete', `/api/catalog/open-days/${id}`)).status, 204);
+  assert.equal((await api('delete', `/api/catalog/open-days/${id}`)).status, 404);
+});

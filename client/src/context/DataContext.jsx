@@ -140,6 +140,21 @@ export function DataProvider({ children }) {
       setCatalog((c) => ({ ...c, visits: c.visits.filter((x) => x.id !== id) }));
     },
 
+    // --- open days ---
+    async saveOpenDay(day) {
+      const { data } = await call(() => (day.id ? api.put(`/catalog/open-days/${day.id}`, day) : api.post('/catalog/open-days', day)));
+      setCatalog((c) => ({ ...c, openDays: day.id ? c.openDays.map((x) => (x.id === day.id ? data.data : x)) : [...c.openDays, data.data] }));
+      return data.data;
+    },
+    async setOpenDayPlanned(id, planned) {
+      setCatalog((c) => ({ ...c, openDays: c.openDays.map((x) => (x.id === id ? { ...x, planned } : x)) }));
+      await call(() => api.put(`/catalog/open-days/${id}`, { planned }));
+    },
+    async deleteOpenDay(id) {
+      await call(() => api.delete(`/catalog/open-days/${id}`));
+      setCatalog((c) => ({ ...c, openDays: c.openDays.filter((x) => x.id !== id) }));
+    },
+
     // --- scénáře ---
     async updateScenario(id, patch) {
       setStudent((s) => ({

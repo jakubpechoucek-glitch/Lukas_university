@@ -18,5 +18,8 @@ router.delete('/tasks/:id', ctrl.deleteTask);
 router.post('/visits', ctrl.createVisit);
 router.put('/visits/:id', ctrl.updateVisit);
 router.delete('/visits/:id', ctrl.deleteVisit);
+router.post('/open-days', ctrl.createOpenDay);
+router.put('/open-days/:id', ctrl.updateOpenDay);
+router.delete('/open-days/:id', ctrl.deleteOpenDay);
 
 module.exports = router;

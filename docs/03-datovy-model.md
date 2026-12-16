@@ -193,3 +193,4 @@ Počítají se při každém dotazu nebo na klientovi, **neukládají se**:
 |---|---|
 | `application_tasks` | úkoly u programu (label, done, due_date); výchozí sada se založí při vstupu programu do shortlistu |
 | `visits` | poznámky z návštěv univerzit v UK a Irsku (datum, druh, hodnocení 1–5, pros/cons, poznámky, co dořešit) |
+| `open_days` | termíny open days škol v UK a Irsku; `start_date` NULL = očekávaný termín jen s textovým obdobím; `planned` = zařazeno do plánu cesty. Počáteční data z `db/seed/open-days.json` (rešerše 12/2026) se nahrají jednou při startu |

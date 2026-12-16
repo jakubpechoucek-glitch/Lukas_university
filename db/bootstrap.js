@@ -106,6 +106,8 @@ function bootstrap() {
   const { seedCatalog } = require('./seed-catalog');
   const result = seedCatalog(db);
   if (!result.skipped) console.log(`  ✓ Katalog nahrán: ${result.universities} univerzit, ${result.programs} programů`);
+  const openDays = require('./seed-open-days').seedOpenDays(db);
+  if (!openDays.skipped) console.log(`  ✓ Open days nahrány: ${openDays.count}`);
   ensurePrivateSeed(db);
 }
 

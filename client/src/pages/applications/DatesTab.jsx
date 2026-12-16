@@ -57,6 +57,9 @@ export default function DatesTab() {
       if (p.listStage && p.applicationDeadline) out.push({ key: `p${p.id}`, date: p.applicationDeadline, text: `Uzávěrka: ${where}` });
       for (const t of p.tasks ?? []) if (t.dueDate && !t.done) out.push({ key: `t${t.id}`, date: t.dueDate, text: `${t.label} (${where})` });
     }
+    for (const d of catalog.openDays ?? []) {
+      if (d.planned && d.startDate) out.push({ key: `o${d.id}`, date: d.startDate, text: `Open day: ${unis.get(d.universityId)?.name}${d.label ? ` (${d.label})` : ''}` });
+    }
     return out.sort((a, b) => a.date.localeCompare(b.date));
   }, [catalog, unis]);
 
@@ -84,7 +87,7 @@ export default function DatesTab() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-500">Zatím nic – zobrazí se uzávěrky programů v seznamech (pole „Uzávěrka přihlášky“ u programu) a úkoly s termínem z checklistu.</p>
+          <p className="text-sm text-slate-500">Zatím nic – zobrazí se uzávěrky programů v seznamech, úkoly s termínem z checklistu a open days, které jste si naplánovali.</p>
         )}
       </div>
     </div>

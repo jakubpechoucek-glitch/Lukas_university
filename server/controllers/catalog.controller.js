@@ -16,4 +16,7 @@ module.exports = {
   createVisit: handle((req) => service.createVisit(req.body), { status: 201 }),
   updateVisit: handle((req) => service.updateVisit(idParam(req), req.body)),
   deleteVisit: handle((req) => service.deleteVisit(idParam(req)), { status: 204 }),
+  createOpenDay: handle((req) => service.createOpenDay(req.body), { status: 201 }),
+  updateOpenDay: handle((req) => service.updateOpenDay(idParam(req), req.body)),
+  deleteOpenDay: handle((req) => service.deleteOpenDay(idParam(req)), { status: 204 }),
 };
