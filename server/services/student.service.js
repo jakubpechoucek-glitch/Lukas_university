@@ -86,7 +86,7 @@ function deleteScenario(id) {
   return repo.getScenarios(sc.student_id);
 }
 
-const TERM = /^G1[12]-S[12]$/;
+const TERM = /^(G11-S[12]|G12-S1)$/;
 
 function normalizeAssessment(body, { partial }) {
   const d = {};
@@ -97,7 +97,7 @@ function normalizeAssessment(body, { partial }) {
   }
   if (!partial || has('term')) {
     d.term = v.requiredText(body.term, 'Pololetí');
-    if (!TERM.test(d.term)) v.fail('Pololetí: očekáváno G11-S1, G11-S2, G12-S1 nebo G12-S2');
+    if (!TERM.test(d.term)) v.fail('Pololetí: očekáváno G11-S1, G11-S2 nebo G12-S1');
   }
   if (!partial || has('name')) d.name = v.requiredText(body.name, 'Název');
   if (!partial || has('weight')) d.weight = v.optionalNumber(body.weight, 'Váha', { min: 0, max: 1 }) ?? 0;

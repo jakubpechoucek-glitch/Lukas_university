@@ -71,4 +71,12 @@ export function formatDate(iso) {
   return `${Number(d)}. ${Number(m)}. ${y}`;
 }
 
-export const TERMS = ['G11-S1', 'G11-S2', 'G12-S1', 'G12-S2'];
+// G12-S2 v aplikaci není: ve 2. semestru G12 se už jen opakuje na IB zkoušky.
+export const TERMS = ['G11-S1', 'G11-S2', 'G12-S1'];
+
+export const LIST_STAGE_LABELS = { longlist: 'Longlist', shortlist: 'Shortlist' };
+
+export const UCAS_CHOICE_LABELS = { firm: 'Firm', insurance: 'Insurance' };
+
+/** Statusy, kdy už má smysl řešit firm/insurance (škola odpověděla kladně). */
+export const OFFER_STATUSES = ['offer_conditional', 'offer_unconditional', 'accepted'];

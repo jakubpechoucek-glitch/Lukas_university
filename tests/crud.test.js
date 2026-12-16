@@ -162,3 +162,77 @@ test('student: assessmenty a předměty', async () => {
   assert.equal(res.body.data.displayName, 'Biology HL');
   assert.equal(res.body.data.ismMean2025, 4.71, 'neposlaná pole zůstávají');
 });
+
+// --- longlist / shortlist, limity a zúžení UCAS ---------------------------------------------------
+
+async function programsOf(country) {
+  const { universities, programs } = (await api('get', '/api/catalog')).body.data;
+  const ids = new Set(universities.filter((u) => u.country === country).map((u) => u.id));
+  return programs.filter((p) => ids.has(p.universityId));
+}
+
+test('seznamy: UK shortlist je omezen na 5, Irsko na 10', async () => {
+  const uk = await programsOf('GB');
+  assert.ok(uk.length > 6);
+  for (const p of uk.slice(0, 5)) {
+    const res = await api('put', `/api/catalog/programs/${p.id}`).send({ listStage: 'shortlist' });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+  }
+  let res = await api('put', `/api/catalog/programs/${uk[5].id}`).send({ listStage: 'shortlist' });
+  assert.equal(res.status, 409);
+  assert.match(res.body.error, /nejvýš 5/);
+  res = await api('put', `/api/catalog/programs/${uk[5].id}`).send({ listStage: 'longlist' });
+  assert.equal(res.status, 200, 'longlist limit nemá');
+  // Úprava programu, který už v shortlistu je, limit nespouští.
+  res = await api('put', `/api/catalog/programs/${uk[0].id}`).send({ notes: 'x' });
+  assert.equal(res.status, 200);
+
+  const ie = await programsOf('IE');
+  assert.equal(ie.length, 10);
+  for (const p of ie) {
+    assert.equal((await api('put', `/api/catalog/programs/${p.id}`).send({ listStage: 'shortlist' })).status, 200);
+  }
+  res = await api('post', '/api/catalog/programs').send({
+    universityId: ie[0].universityId, fieldId: 1, name: 'Jedenácté', listStage: 'shortlist',
+  });
+  assert.equal(res.status, 409, 'jedenáctý irský program se do shortlistu nevejde');
+  assert.equal((await api('put', `/api/catalog/programs/${uk[0].id}`).send({ listStage: 'nonsense' })).status, 422);
+});
+
+test('seznamy: firm a insurance – jen v UCAS shortlistu, vždy nejvýš po jednom', async () => {
+  const uk = (await programsOf('GB')).filter((p) => p.listStage === 'shortlist');
+  const ie = (await programsOf('IE'))[0];
+  const [a, b, c] = uk;
+
+  let res = await api('put', `/api/catalog/programs/${a.id}`).send({ ucasChoice: 'firm' });
+  assert.equal(res.body.data.ucasChoice, 'firm');
+  res = await api('put', `/api/catalog/programs/${b.id}`).send({ ucasChoice: 'firm' });
+  assert.equal(res.body.data.ucasChoice, 'firm');
+  let all = (await api('get', '/api/catalog')).body.data.programs;
+  assert.equal(all.find((p) => p.id === a.id).ucasChoice, null, 'nový firm vytlačí starý');
+
+  await api('put', `/api/catalog/programs/${c.id}`).send({ ucasChoice: 'insurance' });
+  all = (await api('get', '/api/catalog')).body.data.programs;
+  assert.equal(all.filter((p) => p.ucasChoice === 'firm').length, 1);
+  assert.equal(all.filter((p) => p.ucasChoice === 'insurance').length, 1);
+
+  // Irsko nemá firm/insurance; program mimo shortlist také ne.
+  assert.equal((await api('put', `/api/catalog/programs/${ie.id}`).send({ ucasChoice: 'firm' })).status, 422);
+  const outside = all.find((p) => !p.listStage && uk.every((x) => x.id !== p.id) && p.universityId === a.universityId)
+    ?? all.find((p) => p.listStage === 'longlist');
+  assert.equal((await api('put', `/api/catalog/programs/${outside.id}`).send({ ucasChoice: 'insurance' })).status, 422);
+
+  // Odchod ze shortlistu volbu zruší.
+  res = await api('put', `/api/catalog/programs/${b.id}`).send({ listStage: 'longlist' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.ucasChoice, null);
+});
+
+test('předměty: G12-S2 už není povolené pololetí', async () => {
+  const { subjects } = (await api('get', '/api/student')).body.data;
+  let res = await api('post', '/api/assessments').send({ subjectId: subjects[0].id, term: 'G12-S2', name: 'X', weight: 0.1 });
+  assert.equal(res.status, 422);
+  res = await api('post', '/api/assessments').send({ subjectId: subjects[0].id, term: 'G12-S1', name: 'X', weight: 0.1 });
+  assert.equal(res.status, 201);
+  await api('delete', `/api/assessments/${res.body.data.id}`);
+});

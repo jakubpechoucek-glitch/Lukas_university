@@ -67,7 +67,7 @@ Aplikace je soukromá a má 1–3 uživatele. Nejde o veřejnou službu.
 - F4.2 Automatický **vážený průměr** za předmět, který počítá jen hodnocené položky
   (vzorec je v [04](04-vypocty.md#vážený-průměr-předmětu)).
 - F4.3 Ukazatel, jaký podíl vah je už hodnocený, a upozornění, když součet vah není 100 %.
-- F4.4 Pololetí (G11 S1, G11 S2, G12 S1…) se dají přepínat a předmět má průměr za každé pololetí zvlášť.
+- F4.4 Pololetí (G11 S1, G11 S2, G12 S1) se dají přepínat (G12 S2 odpadl – opakování na IB zkoušky) a předmět má průměr za každé pololetí zvlášť.
 - F4.5 Termíny assessmentů se zobrazí jako seznam „nadcházející“ (případně později v kalendáři).
 - F4.6 Váhy složek závěrečné zkoušky (Paper 1/2/3, Internal Assessment) se ukládají
   u předmětu jako informace.

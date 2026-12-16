@@ -181,3 +181,28 @@ test('průměr podle kritéria a roční průměr', () => {
   assert.equal(yearAverage([{ term: 'G11-S1', average: 5 }, { term: 'G11-S2', average: 6 }]), 5.5);
   assert.equal(yearAverage([{ term: 'G11-S1', average: 5 }, { term: 'G11-S2', average: null }]), 5);
 });
+
+import { groupForCountry, shortlistUsage, limitMessage, narrowingWarnings } from '../shared/calc/applications.mjs';
+
+test('přihlášky: skupiny a limity podle země', () => {
+  assert.equal(groupForCountry('GB'), 'UCAS');
+  assert.equal(groupForCountry('ie'), 'CAO');
+  assert.equal(groupForCountry('NL'), null);
+  const unis = [{ id: 1, country: 'GB' }, { id: 2, country: 'IE' }, { id: 3, country: 'NL' }];
+  const progs = [
+    ...Array.from({ length: 5 }, () => ({ universityId: 1, listStage: 'shortlist' })),
+    { universityId: 2, listStage: 'shortlist' }, { universityId: 2, listStage: 'longlist' }, { universityId: 3, listStage: 'shortlist' },
+  ];
+  const usage = shortlistUsage(progs, unis);
+  assert.deepEqual([usage.UCAS.count, usage.UCAS.free], [5, 0]);
+  assert.deepEqual([usage.CAO.count, usage.CAO.free], [1, 9]);
+  assert.match(limitMessage('UCAS', 5), /nejvýš 5/);
+  assert.equal(limitMessage('CAO', 9), null);
+});
+
+test('přihlášky: varování při zúžení firm / insurance', () => {
+  assert.deepEqual(narrowingWarnings([{ choice: 'firm', margin: 0 }, { choice: 'insurance', margin: 3 }]), []);
+  assert.equal(narrowingWarnings([{ choice: 'firm', margin: 3 }, { choice: 'insurance', margin: 1 }]).length, 1);
+  assert.equal(narrowingWarnings([{ choice: 'insurance', margin: 1 }]).length, 1);
+  assert.equal(narrowingWarnings([{ choice: 'firm', margin: null }, { choice: 'insurance', margin: 2 }]).length, 0);
+});

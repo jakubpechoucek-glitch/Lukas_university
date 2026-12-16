@@ -20,6 +20,7 @@ function mapProgram(r) {
     applicationDeadline: r.application_deadline, openDays: r.open_days, startDate: r.start_date,
     requirementsText: r.requirements_text, manualReview: !!r.manual_review, categoryOverride: r.category_override,
     status: r.status, priority: r.priority, notes: r.notes, updatedAt: r.updated_at,
+    listStage: r.list_stage, ucasChoice: r.ucas_choice,
     requirementSets: [],
   };
 }
@@ -90,6 +91,7 @@ const PROGRAM_COLUMNS = {
   applicationSystem: 'application_system', applicationDeadline: 'application_deadline', openDays: 'open_days',
   startDate: 'start_date', requirementsText: 'requirements_text', manualReview: 'manual_review',
   categoryOverride: 'category_override', status: 'status', priority: 'priority', notes: 'notes',
+  listStage: 'list_stage', ucasChoice: 'ucas_choice',
 };
 
 function insert(table, columns, data) {
@@ -115,6 +117,20 @@ const createProgram = (data) => insert('programs', PROGRAM_COLUMNS, data);
 const updateProgram = (id, data) => update('programs', PROGRAM_COLUMNS, id, data);
 const deleteProgram = (id) => getDb().prepare('DELETE FROM programs WHERE id = ?').run(id).changes;
 
+/** Kolik programů z daných zemí je v shortlistu (bez programu `excludeId`). */
+function countShortlist(countries, excludeId = 0) {
+  const marks = countries.map(() => '?').join(',');
+  return getDb().prepare(`
+    SELECT COUNT(*) AS n FROM programs p JOIN universities u ON u.id = p.university_id
+    WHERE p.list_stage = 'shortlist' AND u.country IN (${marks}) AND p.id != ?
+  `).get(...countries, excludeId).n;
+}
+
+/** Firm i insurance smí mít jen jeden program – ostatním se volba zruší. */
+function clearUcasChoice(choice, exceptId) {
+  getDb().prepare('UPDATE programs SET ucas_choice = NULL WHERE ucas_choice = ? AND id != ?').run(choice, exceptId);
+}
+
 function replaceRequirementSets(programId, sets) {
   const db = getDb();
   db.prepare('DELETE FROM requirement_sets WHERE program_id = ?').run(programId);
@@ -136,5 +152,5 @@ function replaceRequirementSets(programId, sets) {
 
 module.exports = {
   getCatalog, findProgram, findUniversity, createUniversity, updateUniversity, deleteUniversity, countPrograms,
-  createProgram, updateProgram, deleteProgram, replaceRequirementSets,
+  createProgram, updateProgram, deleteProgram, replaceRequirementSets, countShortlist, clearUcasChoice,
 };

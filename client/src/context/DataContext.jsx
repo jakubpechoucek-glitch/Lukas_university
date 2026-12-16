@@ -63,7 +63,17 @@ export function DataProvider({ children }) {
       return data.data;
     },
     async updateProgramField(id, patch) {
-      setCatalog((c) => ({ ...c, programs: c.programs.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
+      // Stejná pravidla jako na serveru: firm/insurance jen v shortlistu a vždy nejvýš u jednoho programu.
+      setCatalog((c) => ({
+        ...c,
+        programs: c.programs.map((p) => {
+          if (p.id === id) {
+            const next = { ...p, ...patch };
+            return next.listStage === 'shortlist' ? next : { ...next, ucasChoice: null };
+          }
+          return patch.ucasChoice && p.ucasChoice === patch.ucasChoice ? { ...p, ucasChoice: null } : p;
+        }),
+      }));
       await call(() => api.put(`/catalog/programs/${id}`, patch));
     },
     async deleteProgram(id) {

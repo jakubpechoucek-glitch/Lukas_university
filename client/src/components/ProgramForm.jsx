@@ -6,7 +6,7 @@ import RequirementEditor from './RequirementEditor';
 import UniversityForm from './UniversityForm';
 import StatusBadge from './StatusBadge';
 import { useData, scenarioSubjects, scenarioTotals } from '../context/DataContext';
-import { PROGRAM_STATUSES, describeSet } from '../lib/format';
+import { LIST_STAGE_LABELS, PROGRAM_STATUSES, describeSet } from '../lib/format';
 
 const TEXT_FIELDS = [
   ['degree', 'Titul (BSc, MSci…)'],
@@ -103,6 +103,14 @@ export default function ProgramForm({ program, defaultFieldId, onClose }) {
               <select className="input mt-1" value={form.status} onChange={(e) => set('status', e.target.value)}>
                 {Object.entries(PROGRAM_STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
+            </label>
+            <label className="label">
+              Seznam (longlist / shortlist)
+              <select className="input mt-1" value={form.listStage ?? ''} onChange={(e) => setForm((f) => ({ ...f, listStage: e.target.value || null, ucasChoice: e.target.value === 'shortlist' ? f.ucasChoice : null }))}>
+                <option value="">mimo seznamy</option>
+                {Object.entries(LIST_STAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+              <span className="mt-0.5 block font-normal text-slate-400">Shortlist: UK nejvýš 5, Irsko nejvýš 10.</span>
             </label>
             <label className="label">
               Přihláškový systém

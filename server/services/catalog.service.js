@@ -2,6 +2,7 @@ const { getDb } = require('../../db/db');
 const repo = require('../repositories/catalog.repository');
 const v = require('../utils/validate');
 const { SUBJECT_CODES, SUBJECT_GROUPS } = require('../../shared/calc/subjects.mjs');
+const { APPLICATION_GROUPS, LIST_STAGES, UCAS_CHOICES, groupForCountry, limitMessage } = require('../../shared/calc/applications.mjs');
 
 const STATUSES = ['research', 'considering', 'applying', 'applied', 'offer_conditional',
   'offer_unconditional', 'rejected', 'accepted', 'dropped'];
@@ -56,6 +57,8 @@ const PROGRAM_FIELDS = {
   status: (x) => v.oneOf(x, 'Stav', STATUSES, 'research'),
   priority: (x) => v.optionalInt(x, 'Priorita', { min: 0 }),
   notes: v.optionalText,
+  listStage: (x) => v.oneOf(x, 'Seznam', LIST_STAGES),
+  ucasChoice: (x) => v.oneOf(x, 'Volba UCAS', UCAS_CHOICES),
 };
 
 function normalizeRequirementSets(sets) {
@@ -112,20 +115,45 @@ function deleteUniversity(id) {
   if (!repo.deleteUniversity(id)) throw { status: 404, message: 'Univerzita neexistuje' };
 }
 
+/**
+ * Pravidla seznamů: limit shortlistu (UK 5, Irsko 10) a firm/insurance jen u UCAS programů v shortlistu.
+ * Upravuje `data` (např. zruší volbu firm/insurance, když program z shortlistu odejde).
+ */
+function applyListRules(data, current) {
+  const has = (k) => Object.prototype.hasOwnProperty.call(data, k);
+  const universityId = has('universityId') ? data.universityId : current?.universityId;
+  const stage = has('listStage') ? data.listStage : current?.listStage ?? null;
+  const choice = has('ucasChoice') ? data.ucasChoice : current?.ucasChoice ?? null;
+  const group = groupForCountry(repo.findUniversity(universityId)?.country);
+
+  if (stage === 'shortlist' && group) {
+    const message = limitMessage(group, repo.countShortlist(APPLICATION_GROUPS[group].countries, current?.id ?? 0));
+    if (message) throw { status: 409, message };
+  }
+  if (choice && (stage !== 'shortlist' || group !== 'UCAS')) {
+    if (has('ucasChoice') && data.ucasChoice) v.fail('Firm/insurance lze zvolit jen u programu v shortlistu z UK (UCAS)');
+    data.ucasChoice = null; // program odešel ze shortlistu nebo z UK
+  }
+}
+
 function saveProgram(id, body) {
   const db = getDb();
   return db.transaction(() => {
     const data = pick(body, PROGRAM_FIELDS);
     let programId = id;
+    const current = id ? repo.findProgram(id) : null;
     if (id) {
-      if (!repo.findProgram(id)) throw { status: 404, message: 'Program neexistuje' };
+      if (!current) throw { status: 404, message: 'Program neexistuje' };
+      applyListRules(data, current);
       repo.updateProgram(id, data);
     } else {
       if (!data.universityId) v.fail('Univerzita: povinné pole');
       if (!data.fieldId) v.fail('Obor: povinné pole');
       if (!data.name) v.fail('Název programu: povinné pole');
+      applyListRules(data, null);
       programId = repo.createProgram(data);
     }
+    if (data.ucasChoice) repo.clearUcasChoice(data.ucasChoice, programId);
     if (body.requirementSets !== undefined) {
       repo.replaceRequirementSets(programId, normalizeRequirementSets(body.requirementSets));
     }

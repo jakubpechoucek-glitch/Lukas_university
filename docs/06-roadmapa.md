@@ -51,6 +51,12 @@
 - Přehled: nový blok **Vážené průměry** (průměr, známka, porovnání s predikcí aktivního scénáře,
   celkové IB skóre podle průměrů).
 
+### Fáze 4b – Longlist, shortlist a zúžení UCAS (hotovo)
+- Longlist / shortlist univerzit (sloupec „Seznam“ v katalogu, stránka **Přihlášky**).
+- Limity shortlistu: UK (UCAS) max. 5, Irsko (CAO) max. 10.
+- Zúžení UCAS po nabídkách: jedna **firm** a jedna **insurance**, ostatní nabídky se odmítnou; varování, když insurance nemá nižší požadavky než firm.
+- Pololetí G12-S2 odstraněno.
+
 ### Fáze 5 – Rozšíření (podle potřeby)
 - Nadcházející termíny a kalendář (export do Google Calendar).
 - Sledování přihlášek (stav, deadline UCAS 14. 1., personal statement, reference).
